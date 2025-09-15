@@ -46,6 +46,16 @@ def analyse():
     total_work,total_leisure=result 
     total_time=total_work+total_leisure
 
+    # average
+    cursor.execute("SELECT AVG(work_hours), AVG(leisure_hours) FROM daily_logs")
+    avg_work, avg_leisure = cursor.fetchone()
+
+    # most work and liesure days
+    cursor.execute("SELECT log_date, work_hours FROM daily_logs ORDER BY work_hours DESC LIMIT 1")
+    max_work = cursor.fetchone()
+    cursor.execute("SELECT log_date, leisure_hours FROM daily_logs ORDER BY leisure_hours DESC LIMIT 1")
+    max_leisure = cursor.fetchone()
+
     if total_time > 0:
         work_pct=(total_work / total_time) * 100
         leisure_pct=(total_leisure / total_time) *100
@@ -53,7 +63,17 @@ def analyse():
     print("\n--- Time Investment Summary ---")
     print(f"Total Work Hours: {total_work}")
     print(f"Total Leisure Hours: {total_leisure}")
-    print(f"Work: {work_pct:.1f}% | Leisure: {leisure_pct:.1f}%")
+
+    # average
+    print(f"\n📊 Average Work Hours per Day: {avg_work:.1f}")
+    print(f"📊 Average Leisure Hours per Day: {avg_leisure:.1f}")
+
+    # most work and liesure days
+    print(f"\n💪 Most Work Done on: {max_work[0]} ({max_work[1]} hrs)")
+    print(f"🎉 Most Leisure Enjoyed on: {max_leisure[0]} ({max_leisure[1]} hrs)")
+    
+    # percentage
+    print(f"📊 Work Time: {work_pct:.1f}% | 🎯 Leisure Time: {leisure_pct:.1f}%")
 
     if work_pct > leisure_pct:
         print("\n ⚠️ Warning: Most of your time is spent working. Consider more leisure for balance! ")
@@ -95,6 +115,8 @@ while True:
          analyse()
      elif choice == 6:
          print('Exiting....')
+         cursor.close()   
+         con.close()   
          break
      else:
          print('Invalid Choice')   
